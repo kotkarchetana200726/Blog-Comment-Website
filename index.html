@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --cream:#faf8f3;--ink:#1a1208;--amber:#c8820a;--amber-light:#fef3dc;--amber-mid:#f5d98a;
+    --muted:#7a6f5e;--border:#e8e0d0;--white:#ffffff;--red:#c0392b;--green:#2d7a4f;
+    --surface:#f3efe8;
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+  #app{min-height:100vh}
+
+  /* NAV */
+  .nav{background:var(--white);border-bottom:1.5px solid var(--ink);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+  .nav-brand{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--ink);cursor:pointer;letter-spacing:-0.5px}
+  .nav-brand span{color:var(--amber)}
+  .nav-right{display:flex;align-items:center;gap:12px}
+  .btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:7px 16px;border-radius:4px;cursor:pointer;border:1.5px solid var(--ink);background:transparent;color:var(--ink);transition:all .15s}
+  .btn:hover{background:var(--ink);color:var(--white)}
+  .btn-primary{background:var(--ink);color:var(--white)}
+  .btn-primary:hover{background:var(--amber);border-color:var(--amber);color:var(--white)}
+  .btn-amber{background:var(--amber);color:var(--white);border-color:var(--amber)}
+  .btn-amber:hover{background:#a06a08;border-color:#a06a08}
+  .btn-sm{padding:5px 12px;font-size:12px}
+  .btn-ghost{border-color:transparent;color:var(--muted)}
+  .btn-ghost:hover{background:var(--surface);color:var(--ink);border-color:var(--border)}
+  .btn-danger{border-color:var(--red);color:var(--red)}
+  .btn-danger:hover{background:var(--red);color:var(--white)}
+  .user-chip{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--amber-light);border:1.5px solid var(--amber-mid);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--amber)}
+
+  /* AUTH PAGE */
+  .auth-wrap{min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;background:var(--cream)}
+  .auth-card{background:var(--white);border:1.5px solid var(--ink);border-radius:2px;padding:2.5rem;width:380px;max-width:95vw}
+  .auth-card h2{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:6px}
+  .auth-sub{font-size:13px;color:var(--muted);margin-bottom:1.5rem}
+  .form-group{margin-bottom:1rem}
+  .form-group label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+  .form-group input,.form-group textarea,.form-group select{width:100%;border:1.5px solid var(--border);border-radius:3px;padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);transition:border .15s;outline:none}
+  .form-group input:focus,.form-group textarea:focus{border-color:var(--amber)}
+  .form-group textarea{min-height:120px;resize:vertical;line-height:1.6}
+  .auth-toggle{text-align:center;margin-top:1.2rem;font-size:13px;color:var(--muted)}
+  .auth-toggle span{color:var(--amber);cursor:pointer;font-weight:500}
+  .auth-toggle span:hover{text-decoration:underline}
+  .error-msg{background:#ffeaea;border:1px solid #f5c6c6;color:var(--red);padding:9px 12px;border-radius:3px;font-size:13px;margin-bottom:1rem}
+  .success-msg{background:#e8f5ed;border:1px solid #b2dfc2;color:var(--green);padding:9px 12px;border-radius:3px;font-size:13px;margin-bottom:1rem}
+
+  /* FEED */
+  .feed-wrap{max-width:960px;margin:0 auto;padding:2.5rem 1.5rem}
+  .feed-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;padding-bottom:1.2rem;border-bottom:2px solid var(--ink)}
+  .feed-header h1{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;line-height:1}
+  .feed-header h1 em{font-style:italic;color:var(--amber)}
+  .empty-state{text-align:center;padding:4rem 2rem;color:var(--muted)}
+  .empty-state p{font-size:15px}
+  .empty-icon{font-size:40px;margin-bottom:1rem;opacity:.4}
+
+  /* POST CARDS */
+  .post-grid{display:grid;gap:1px;background:var(--border)}
+  .post-card{background:var(--white);padding:1.5rem;cursor:pointer;transition:background .12s;position:relative}
+  .post-card:hover{background:var(--amber-light)}
+  .post-meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:.6rem}
+  .post-meta .tag{background:var(--amber-mid);color:#6b4a00;padding:2px 8px;border-radius:2px;font-weight:500;font-size:11px}
+  .post-card h2{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;line-height:1.25;margin-bottom:.5rem;color:var(--ink)}
+  .post-card p{font-size:14px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .post-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:1rem}
+  .post-card-actions{display:flex;gap:6px;opacity:0;transition:opacity .15s}
+  .post-card:hover .post-card-actions{opacity:1}
+  .comment-count{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+
+  /* POST DETAIL */
+  .post-detail-wrap{max-width:720px;margin:0 auto;padding:2.5rem 1.5rem}
+  .back-btn{font-size:13px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:5px;margin-bottom:1.5rem}
+  .back-btn:hover{color:var(--amber)}
+  .post-detail-header{border-bottom:2px solid var(--ink);padding-bottom:1.5rem;margin-bottom:2rem}
+  .post-detail-tag{display:inline-block;background:var(--amber);color:var(--white);padding:3px 10px;border-radius:2px;font-size:11px;font-weight:500;margin-bottom:.8rem;text-transform:uppercase;letter-spacing:.5px}
+  .post-detail-header h1{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;line-height:1.2;margin-bottom:.8rem}
+  .post-detail-meta{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:12px}
+  .post-detail-meta .author{font-weight:500;color:var(--ink)}
+  .post-body{font-size:16px;line-height:1.8;color:var(--ink);margin-bottom:3rem;white-space:pre-wrap}
+  .post-actions-bar{display:flex;gap:8px;margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+
+  /* COMMENTS */
+  .comments-section h3{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:1.2rem;display:flex;align-items:center;gap:8px}
+  .comments-section h3 span{font-family:'DM Sans',sans-serif;font-size:14px;color:var(--muted);font-weight:400}
+  .comment-form{background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:1.2rem;margin-bottom:1.5rem}
+  .comment-form textarea{width:100%;border:1.5px solid var(--border);border-radius:3px;padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--white);outline:none;resize:vertical;min-height:80px;transition:border .15s}
+  .comment-form textarea:focus{border-color:var(--amber)}
+  .comment-form-footer{display:flex;justify-content:flex-end;margin-top:8px}
+  .comment-list{display:flex;flex-direction:column;gap:1px;background:var(--border)}
+  .comment-item{background:var(--white);padding:1rem 1.2rem;display:flex;gap:12px}
+  .comment-body{flex:1}
+  .comment-author{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:3px}
+  .comment-time{font-size:11px;color:var(--muted)}
+  .comment-text{font-size:14px;color:var(--ink);line-height:1.6;margin-top:6px}
+  .comment-del{opacity:0;transition:opacity .15s;font-size:11px;cursor:pointer;color:var(--red);border:none;background:none;font-family:inherit}
+  .comment-item:hover .comment-del{opacity:1}
+
+  /* EDITOR */
+  .editor-wrap{max-width:720px;margin:0 auto;padding:2.5rem 1.5rem}
+  .editor-wrap h2{font-family:'Playfair Display',serif;font-size:28px;margin-bottom:1.5rem}
+  .tags-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.5rem}
+  .tag-chip{padding:4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:2px;font-size:12px;cursor:pointer;color:var(--muted);transition:all .12s}
+  .tag-chip.active{background:var(--amber);border-color:var(--amber);color:var(--white)}
+
+  /* DIVIDER */
+  .divider{height:1px;background:var(--border);margin:1.5rem 0}
+  .dot{width:3px;height:3px;border-radius:50%;background:var(--border);display:inline-block}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+const {useState,useEffect,useRef}=React;
+const e=React.createElement;
+
+const TAGS=['Technology','Science','Culture','Travel','Food','Business','Health','Opinion'];
+
+function fmt(ts){
+  const d=new Date(ts),now=Date.now(),diff=now-d;
+  if(diff<60000)return'just now';
+  if(diff<3600000)return Math.floor(diff/60000)+'m ago';
+  if(diff<86400000)return Math.floor(diff/3600000)+'h ago';
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+function initials(name){return name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)}
+
+function Avatar({name,size=30}){
+  const colors=['#c8820a','#2d7a4f','#c0392b','#1a5276','#7d3c98'];
+  const ci=name.charCodeAt(0)%colors.length;
+  return e('div',{style:{width:size,height:size,borderRadius:'50%',background:'#fef3dc',border:'1.5px solid #f5d98a',display:'flex',alignItems:'center',justifyContent:'center',fontSize:size*0.38,fontWeight:500,color:colors[ci],flexShrink:0}},initials(name))
+}
+
+// ── AUTH ──────────────────────────────────────────────────────────────────────
+function AuthPage({onLogin}){
+  const [mode,setMode]=useState('login');
+  const [name,setName]=useState('');
+  const [email,setEmail]=useState('');
+  const [pw,setPw]=useState('');
+  const [err,setErr]=useState('');
+  const [users,setUsers]=useState([{id:1,name:'Alice Harper',email:'alice@example.com',pw:'alice123'},{id:2,name:'Ben Okoro',email:'ben@example.com',pw:'ben123'}]);
+
+  function submit(ev){
+    ev.preventDefault();setErr('');
+    if(mode==='login'){
+      const u=users.find(u=>u.email===email&&u.pw===pw);
+      if(!u)return setErr('Invalid email or password.');
+      onLogin(u);
+    } else {
+      if(!name.trim())return setErr('Name is required.');
+      if(!email.includes('@'))return setErr('Enter a valid email.');
+      if(pw.length<6)return setErr('Password must be at least 6 characters.');
+      if(users.find(u=>u.email===email))return setErr('Email already registered.');
+      const nu={id:Date.now(),name:name.trim(),email,pw};
+      setUsers(p=>[...p,nu]);
+      onLogin(nu);
+    }
+  }
+
+  return e('div',{className:'auth-wrap'},
+    e('div',{className:'auth-card'},
+      e('h2',null,mode==='login'?'Welcome back':'Create account'),
+      e('p',{className:'auth-sub'},mode==='login'?'Sign in to your Inkwell account':'Join thousands of writers and readers'),
+      err&&e('div',{className:'error-msg'},err),
+      e('form',{onSubmit:submit},
+        mode==='register'&&e('div',{className:'form-group'},
+          e('label',null,'Full Name'),
+          e('input',{value:name,onChange:ev=>setName(ev.target.value),placeholder:'Jane Smith',autoFocus:mode==='register'})
+        ),
+        e('div',{className:'form-group'},
+          e('label',null,'Email'),
+          e('input',{type:'email',value:email,onChange:ev=>setEmail(ev.target.value),placeholder:'you@example.com',autoFocus:mode==='login'})
+        ),
+        e('div',{className:'form-group'},
+          e('label',null,'Password'),
+          e('input',{type:'password',value:pw,onChange:ev=>setPw(ev.target.value),placeholder:mode==='login'?'Your password':'Min. 6 characters'})
+        ),
+        e('button',{type:'submit',className:'btn btn-primary',style:{width:'100%',padding:'10px'}},
+          mode==='login'?'Sign in':'Create account')
+      ),
+      e('div',{className:'auth-toggle'},
+        mode==='login'?e('span',null,'No account? ',e('span',{onClick:()=>{setMode('register');setErr('')}},'Register'))
+                      :e('span',null,'Have an account? ',e('span',{onClick:()=>{setMode('login');setErr('')}},'Sign in'))
+      ),
+      mode==='login'&&e('div',{style:{marginTop:'1rem',padding:'10px',background:'#f3efe8',borderRadius:3,fontSize:12,color:'#7a6f5e'}},
+        '💡 Demo: alice@example.com / alice123'
+      )
+    )
+  )
+}
+
+// ── EDITOR ────────────────────────────────────────────────────────────────────
+function Editor({user,post,onSave,onCancel}){
+  const [title,setTitle]=useState(post?post.title:'');
+  const [body,setBody]=useState(post?post.body:'');
+  const [tag,setTag]=useState(post?post.tag:'Technology');
+  const [err,setErr]=useState('');
+
+  function save(ev){
+    ev.preventDefault();setErr('');
+    if(!title.trim())return setErr('Title is required.');
+    if(!body.trim())return setErr('Content is required.');
+    onSave({title:title.trim(),body:body.trim(),tag});
+  }
+
+  return e('div',{className:'editor-wrap'},
+    e('button',{className:'back-btn',onClick:onCancel},'← Back'),
+    e('h2',null,post?'Edit post':'New post'),
+    err&&e('div',{className:'error-msg'},err),
+    e('form',{onSubmit:save},
+      e('div',{className:'form-group'},
+        e('label',null,'Title'),
+        e('input',{value:title,onChange:ev=>setTitle(ev.target.value),placeholder:'A compelling headline…',autoFocus:true})
+      ),
+      e('div',{className:'form-group'},
+        e('label',null,'Tag'),
+        e('div',{className:'tags-row'},TAGS.map(t=>e('div',{key:t,className:'tag-chip'+(tag===t?' active':''),onClick:()=>setTag(t)},t)))
+      ),
+      e('div',{className:'form-group'},
+        e('label',null,'Content'),
+        e('textarea',{value:body,onChange:ev=>setBody(ev.target.value),placeholder:'Tell your story…',style:{minHeight:280}})
+      ),
+      e('div',{style:{display:'flex',gap:8}},
+        e('button',{type:'submit',className:'btn btn-amber'},post?'Save changes':'Publish post'),
+        e('button',{type:'button',className:'btn btn-ghost',onClick:onCancel},'Discard')
+      )
+    )
+  )
+}
+
+// ── POST DETAIL ───────────────────────────────────────────────────────────────
+function PostDetail({post,user,onBack,onEdit,onDelete,allPosts,setAllPosts}){
+  const [cmtText,setCmtText]=useState('');
+  const [err,setErr]=useState('');
+  const isAuthor=user&&post.authorId===user.id;
+
+  function addComment(ev){
+    ev.preventDefault();
+    if(!cmtText.trim())return setErr('Comment cannot be empty.');
+    setErr('');
+    const c={id:Date.now(),text:cmtText.trim(),authorName:user.name,authorId:user.id,ts:Date.now()};
+    setAllPosts(ps=>ps.map(p=>p.id===post.id?{...p,comments:[...(p.comments||[]),c]}:p));
+    setCmtText('');
+  }
+
+  function delComment(cid){
+    setAllPosts(ps=>ps.map(p=>p.id===post.id?{...p,comments:(p.comments||[]).filter(c=>c.id!==cid)}:p));
+  }
+
+  const current=allPosts.find(p=>p.id===post.id)||post;
+
+  return e('div',{className:'post-detail-wrap'},
+    e('button',{className:'back-btn',onClick:onBack},'← All posts'),
+    e('div',{className:'post-detail-header'},
+      e('div',{className:'post-detail-tag'},current.tag),
+      e('h1',null,current.title),
+      e('div',{className:'post-detail-meta'},
+        e(Avatar,{name:current.authorName,size:24}),
+        e('span',{className:'author'},current.authorName),
+        e('div',{className:'dot'}),
+        e('span',null,fmt(current.ts)),
+        e('div',{className:'dot'}),
+        e('span',null,(current.comments||[]).length,' comments')
+      )
+    ),
+    e('p',{className:'post-body'},current.body),
+    isAuthor&&e('div',{className:'post-actions-bar'},
+      e('button',{className:'btn btn-sm',onClick:()=>onEdit(current)},'Edit post'),
+      e('button',{className:'btn btn-sm btn-danger',onClick:()=>{if(confirm('Delete this post?'))onDelete(current.id)}},'Delete')
+    ),
+    e('div',{className:'comments-section'},
+      e('h3',null,'Comments ',e('span',null,(current.comments||[]).length+' total')),
+      user?e('form',{onSubmit:addComment,className:'comment-form'},
+        err&&e('div',{className:'error-msg',style:{marginBottom:8}},err),
+        e('textarea',{value:cmtText,onChange:ev=>setCmtText(ev.target.value),placeholder:'Share your thoughts…'}),
+        e('div',{className:'comment-form-footer'},
+          e('button',{type:'submit',className:'btn btn-sm btn-amber'},'Post comment'))
+      ):e('div',{style:{fontSize:13,color:'#7a6f5e',marginBottom:'1rem',padding:'12px',background:'#f3efe8',borderRadius:3}},'Sign in to leave a comment.'),
+      (current.comments||[]).length===0?e('div',{style:{textAlign:'center',padding:'2rem',color:'#7a6f5e',fontSize:14}},'No comments yet. Be the first!'):
+      e('div',{className:'comment-list'},
+        [...(current.comments||[])].reverse().map(c=>e('div',{key:c.id,className:'comment-item'},
+          e(Avatar,{name:c.authorName,size:32}),
+          e('div',{className:'comment-body'},
+            e('div',{style:{display:'flex',alignItems:'center',gap:8}},
+              e('span',{className:'comment-author'},c.authorName),
+              e('span',{className:'comment-time'},fmt(c.ts)),
+              user&&(user.id===c.authorId)&&e('button',{className:'comment-del',onClick:()=>delComment(c.id)},'× delete')
+            ),
+            e('p',{className:'comment-text'},c.text)
+          )
+        ))
+      )
+    )
+  )
+}
+
+// ── FEED ──────────────────────────────────────────────────────────────────────
+function Feed({posts,user,onView,onNew,onEdit,onDelete}){
+  const [filter,setFilter]=useState('All');
+  const filtered=filter==='All'?posts:posts.filter(p=>p.tag===filter);
+  const sorted=[...filtered].sort((a,b)=>b.ts-a.ts);
+
+  return e('div',{className:'feed-wrap'},
+    e('div',{className:'feed-header'},
+      e('h1',null,'The ',e('em',null,'Inkwell'),' Journal'),
+      user&&e('button',{className:'btn btn-amber',onClick:onNew},'+ New post')
+    ),
+    e('div',{style:{display:'flex',gap:6,flexWrap:'wrap',marginBottom:'1.5rem'}},
+      ['All',...TAGS].map(t=>e('div',{key:t,className:'tag-chip'+(filter===t?' active':''),onClick:()=>setFilter(t)},t))
+    ),
+    sorted.length===0?e('div',{className:'empty-state'},
+      e('div',{className:'empty-icon'},'✍'),
+      e('p',null,filter!=='All'?'No posts in this category yet.':user?'No posts yet. Write the first one!':'No posts yet.')
+    ):
+    e('div',{className:'post-grid'},
+      sorted.map(post=>e('div',{key:post.id,className:'post-card',onClick:()=>onView(post)},
+        e('div',{className:'post-meta'},
+          e('span',{className:'tag'},post.tag),
+          e('span',null,fmt(post.ts)),
+          e('span',null,'by ',post.authorName)
+        ),
+        e('h2',null,post.title),
+        e('p',null,post.body),
+        e('div',{className:'post-card-footer'},
+          e('div',{className:'comment-count'},'💬 ',(post.comments||[]).length),
+          user&&user.id===post.authorId&&e('div',{className:'post-card-actions',onClick:ev=>ev.stopPropagation()},
+            e('button',{className:'btn btn-sm',onClick:(ev)=>{ev.stopPropagation();onEdit(post)}},'Edit'),
+            e('button',{className:'btn btn-sm btn-danger',onClick:(ev)=>{ev.stopPropagation();if(confirm('Delete?'))onDelete(post.id)}},'Delete')
+          )
+        )
+      ))
+    )
+  )
+}
+
+// ── APP ───────────────────────────────────────────────────────────────────────
+function App(){
+  const [user,setUser]=useState(null);
+  const [posts,setPosts]=useState([
+    {id:1,title:'The Renaissance of Independent Publishing',body:'For decades, the gatekeepers of the written word were publishers, editors, and literary agents. The internet shattered those gates entirely.\n\nToday, anyone with a story can reach millions. Platforms like this one have democratized the written word, putting the power of distribution back in the hands of creators.\n\nBut with freedom comes noise. The challenge of our era is not access — it is curation. How do we find the signal in the cacophony?\n\nThe answer, I think, lies in community. In readers who trust each other. In writers who show up consistently, with honesty and craft.',authorName:'Alice Harper',authorId:1,tag:'Culture',ts:Date.now()-3600000*5,comments:[{id:101,text:'This really resonates. The barrier to entry has never been lower, but meaningful reach is still earned.',authorName:'Ben Okoro',authorId:2,ts:Date.now()-3600000*3}]},
+    {id:2,title:'Why I Quit My Tech Job to Write Full-Time',body:'The salary was excellent. The stock options were vesting. The work was stimulating enough.\n\nAnd yet every Sunday evening, as the weekend dissolved into the week ahead, something in me contracted.\n\nI had been writing essays on the side for three years. Nothing huge — a small newsletter, a few thousand readers. But those hours at the desk felt more alive than anything else.\n\nSo I made the jump. Eight months ago, I handed in my notice.\n\nIt has not been easy. The economics of writing are brutal. But I have not regretted it for a single day.',authorName:'Ben Okoro',authorId:2,tag:'Opinion',ts:Date.now()-3600000*30,comments:[]}
+  ]);
+  const [view,setView]=useState('feed');
+  const [selected,setSelected]=useState(null);
+  const [editing,setEditing]=useState(null);
+
+  function logout(){setUser(null);setView('feed');setSelected(null)}
+
+  function savePost(data){
+    if(editing&&editing.id){
+      setPosts(ps=>ps.map(p=>p.id===editing.id?{...p,...data}:p));
+    } else {
+      const np={id:Date.now(),...data,authorName:user.name,authorId:user.id,ts:Date.now(),comments:[]};
+      setPosts(ps=>[np,...ps]);
+    }
+    setEditing(null);setView('feed');
+  }
+
+  function deletePost(id){setPosts(ps=>ps.filter(p=>p.id!==id));setView('feed');}
+
+  function Nav(){
+    return e('nav',{className:'nav'},
+      e('div',{className:'nav-brand',onClick:()=>{setView('feed');setSelected(null)}},'Ink',e('span',null,'well')),
+      e('div',{className:'nav-right'},
+        user?[
+          e('div',{key:'chip',className:'user-chip'},e(Avatar,{name:user.name}),user.name.split(' ')[0]),
+          e('button',{key:'out',className:'btn btn-ghost btn-sm',onClick:logout},'Sign out')
+        ]:e('button',{className:'btn btn-primary btn-sm',onClick:()=>setView('auth')},'Sign in')
+      )
+    )
+  }
+
+  let content;
+  if(view==='auth')content=e(AuthPage,{onLogin:u=>{setUser(u);setView('feed')}});
+  else if(view==='editor')content=e(Editor,{user,post:editing,onSave:savePost,onCancel:()=>{setEditing(null);setView(selected?'post':'feed')}});
+  else if(view==='post'&&selected)content=e(PostDetail,{post:selected,user,onBack:()=>setView('feed'),onEdit:p=>{setEditing(p);setView('editor')},onDelete:deletePost,allPosts:posts,setAllPosts:setPosts});
+  else content=e(Feed,{posts,user,onView:p=>{setSelected(p);setView('post')},onNew:()=>{if(!user)return setView('auth');setEditing(null);setView('editor')},onEdit:p=>{setEditing(p);setView('editor')},onDelete:deletePost});
+
+  return e('div',{id:'app'},e(Nav),content)
+}
+
+ReactDOM.render(e(App),document.getElementById('app'));
+</script>
+</body>
+</html>
